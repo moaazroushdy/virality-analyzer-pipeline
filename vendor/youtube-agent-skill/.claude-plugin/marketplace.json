@@ -1,0 +1,18 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "utillayer",
+  "description": "Claude skills by UtilLayer",
+  "owner": {
+    "name": "UtilLayer",
+    "url": "https://utillayer.com"
+  },
+  "plugins": [
+    {
+      "name": "youtube-agent-skill",
+      "description": "Claude skills for YouTube: source research and fact checks, scored openings, script checks, title and thumbnail checks, cut lists, retention drops, Shorts and chapters.",
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/utillayer/youtube-agent-skill"
+    }
+  ]
+}

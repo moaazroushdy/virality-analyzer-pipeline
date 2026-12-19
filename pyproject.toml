@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "virality-analyzer-pipeline"
+version = "1.0.0"
+description = "One-pipeline virality analyzer merging five sources: hook, retention, emotion, packaging, platform fit, honest interval score."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+virality = "virality.__main__:main"
+
+[tool.setuptools]
+packages = ["virality"]

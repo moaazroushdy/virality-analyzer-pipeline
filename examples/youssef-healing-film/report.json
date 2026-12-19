@@ -1,0 +1,189 @@
+{
+  "target": "youssef-healing-film/final_upscaled.mp4 (owner video, 50s)",
+  "platform": "shorts",
+  "meta": {
+    "path": "youssef-healing-film/final_upscaled.mp4 (owner video, 50s)",
+    "duration_s": 50.0,
+    "size_mb": 30.77,
+    "width": 1080,
+    "height": 1920,
+    "fps": 24.0,
+    "vcodec": "h264",
+    "acodec": "aac",
+    "has_audio": true,
+    "aspect": 0.562,
+    "mode": "video",
+    "contact_sheet": "examples/youssef-healing-film/contact_sheet.jpg"
+  },
+  "title_signals": {
+    "title": "تعبت سنين في مشروعك وما كبرش؟ وبعدين؟",
+    "chars": 37,
+    "words": 7,
+    "in_35_50": true,
+    "curiosity_hits": [
+      "وبعدين"
+    ],
+    "has_number": false,
+    "caps_ratio": 0.0,
+    "thumb_duplication": 0.0
+  },
+  "thumbnail_signals": {
+    "available": true,
+    "brightness": 49.4,
+    "contrast": 44.6
+  },
+  "audio": {
+    "available": true,
+    "mean_db": -17.9,
+    "max_db": -1.6,
+    "longest_silence_s": 1.19
+  },
+  "silences": [
+    {
+      "start": 21.514667,
+      "end": 22.709323,
+      "dur": 1.19
+    }
+  ],
+  "frames_sampled": 100,
+  "retention_csv": {
+    "available": false
+  },
+  "warnings": [
+    "No transcript supplied and no local Whisper assumed: text dimensions use title/description only, interval widened. Pass --transcript file.srt for full scoring."
+  ],
+  "score": 74.4,
+  "raw_before_penalties": 79.4,
+  "penalties": [
+    {
+      "reason": "Engagement peak after 50% of duration (hook fails flag)",
+      "points": 5
+    }
+  ],
+  "rsc_harness_score": 77.2,
+  "hook_score_0_100": 90,
+  "sustain_0_100": 98.7,
+  "peak_second": 32.0,
+  "verdict": "FIX — one named lever, re-score once",
+  "score_interval": [
+    68.4,
+    80.4
+  ],
+  "viral_probability_interval_pct": [
+    12.0,
+    20.4
+  ],
+  "dimensions": [
+    {
+      "name": "first_frame",
+      "weight": 10,
+      "score_0_10": 8.0,
+      "points": 8.0,
+      "evidence": "Frame0 brightness 65.0, contrast 43.3, black 9%"
+    },
+    {
+      "name": "hook_0_3s",
+      "weight": 15,
+      "score_0_10": 9,
+      "points": 13.5,
+      "evidence": "visual change 0-3s avg 12.2; hook text: 'تعبت سنين في مشروعك وما كبرش؟ وبعدين؟'"
+    },
+    {
+      "name": "retention_architecture",
+      "weight": 15,
+      "score_0_10": 9.5,
+      "points": 14.2,
+      "evidence": "93 visual resets, longest static 2.0s, sustain proxy 99/100, peak at 32.0s"
+    },
+    {
+      "name": "emotion_arousal",
+      "weight": 10,
+      "score_0_10": 9.7,
+      "points": 9.7,
+      "evidence": "emotion words 1 (density 0.143), colorfulness 30, motion avg 16.9"
+    },
+    {
+      "name": "story_clarity_density",
+      "weight": 10,
+      "score_0_10": 6.5,
+      "points": 6.5,
+      "evidence": "7 transcript words, 0.1 words/s, 2 questions, 0 numbers"
+    },
+    {
+      "name": "shareability",
+      "weight": 10,
+      "score_0_10": 6,
+      "points": 6.0,
+      "evidence": "emotion + direct-address + curiosity proxies; verify a named recipient would send it"
+    },
+    {
+      "name": "comment_worthiness",
+      "weight": 5,
+      "score_0_10": 9,
+      "points": 4.5,
+      "evidence": "2 spoken questions; closing question present"
+    },
+    {
+      "name": "packaging_title_thumbnail",
+      "weight": 10,
+      "score_0_10": 6,
+      "points": 6.0,
+      "evidence": "title 37 chars (35-50 ideal), curiosity ['وبعدين'], thumb contrast 44.6; owner rule: glossy 3D-kids stickman thumbnail, <=4-word hook, zero title duplication"
+    },
+    {
+      "name": "pacing_sound",
+      "weight": 5,
+      "score_0_10": 6.0,
+      "points": 3.0,
+      "evidence": "mean -17.9 dB, max -1.6 dB, longest silence 1.19s"
+    },
+    {
+      "name": "platform_fit",
+      "weight": 5,
+      "score_0_10": 10,
+      "points": 5.0,
+      "evidence": "9:16 vertical; 50s within 60s sweet spot; keep text in safe zones (x120-888, y288-1248 on 1080x1920)"
+    },
+    {
+      "name": "originality_context",
+      "weight": 5,
+      "score_0_10": 6.0,
+      "points": 3.0,
+      "evidence": "proxy default 6/10: agent/owner must judge novelty + standalone comprehension from the contact sheet (not machine-measurable)"
+    }
+  ],
+  "ranked_fixes": [
+    {
+      "lever": "shareability",
+      "score": 6,
+      "potential_points": 4.0,
+      "evidence": "emotion + direct-address + curiosity proxies; verify a named recipient would send it"
+    },
+    {
+      "lever": "packaging_title_thumbnail",
+      "score": 6,
+      "potential_points": 4.0,
+      "evidence": "title 37 chars (35-50 ideal), curiosity ['وبعدين'], thumb contrast 44.6; owner rule: glossy 3D-kids stickman thumbnail, <=4-word hook, zero title duplication"
+    },
+    {
+      "lever": "story_clarity_density",
+      "score": 6.5,
+      "potential_points": 3.5,
+      "evidence": "7 transcript words, 0.1 words/s, 2 questions, 0 numbers"
+    },
+    {
+      "lever": "pacing_sound",
+      "score": 6.0,
+      "potential_points": 2.0,
+      "evidence": "mean -17.9 dB, max -1.6 dB, longest silence 1.19s"
+    },
+    {
+      "lever": "originality_context",
+      "score": 6.0,
+      "potential_points": 2.0,
+      "evidence": "proxy default 6/10: agent/owner must judge novelty + standalone comprehension from the contact sheet (not machine-measurable)"
+    }
+  ],
+  "hill_climb_next": "Bounded hill-climbing: change ONLY the top lever (shareability), re-score, keep only if gain exceeds noise (~3 pts) and no hard gate regresses; max 2 rounds/stage, 3 final-whole.",
+  "disclaimer": "Predictive proxy metrics, not guaranteed performance or clinical measures. Score is a calibrated interval."
+}

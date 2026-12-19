@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220">
+<rect width="1200" height="220" rx="24" fill="#0B0B10"/>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FF3B30"/><stop offset="1" stop-color="#FFAA3C"/></linearGradient></defs>
+<g font-family="system-ui,sans-serif" font-size="19" fill="#fff" text-anchor="middle">
+<g><rect x="30" y="70" width="150" height="70" rx="16" fill="#17171f" stroke="#FF3B30" stroke-width="2"/><text x="105" y="100">INGEST</text><text x="105" y="124" font-size="13" fill="#aaa">probe · frames</text></g>
+<g><rect x="225" y="70" width="150" height="70" rx="16" fill="#17171f" stroke="#FFAA3C" stroke-width="2"/><text x="300" y="100">HOOK</text><text x="300" y="124" font-size="13" fill="#aaa">Frame 0 · 0-3s</text></g>
+<g><rect x="420" y="70" width="150" height="70" rx="16" fill="#17171f" stroke="#FF3B30" stroke-width="2"/><text x="495" y="100">RETENTION</text><text x="495" y="124" font-size="13" fill="#aaa">resets · dead zones</text></g>
+<g><rect x="615" y="70" width="150" height="70" rx="16" fill="#17171f" stroke="#FFAA3C" stroke-width="2"/><text x="690" y="100">EMOTION</text><text x="690" y="124" font-size="13" fill="#aaa">peak · sustain</text></g>
+<g><rect x="810" y="70" width="150" height="70" rx="16" fill="#17171f" stroke="#FF3B30" stroke-width="2"/><text x="885" y="100">PACKAGING</text><text x="885" y="124" font-size="13" fill="#aaa">title · thumbnail</text></g>
+<g><rect x="1005" y="70" width="165" height="70" rx="16" fill="url(#g)"/><text x="1087" y="100" font-weight="bold">SCORE + FIX</text><text x="1087" y="124" font-size="13">one lever next</text></g>
+</g>
+<g stroke="url(#g)" stroke-width="4" fill="none" stroke-dasharray="8 8">
+<path d="M180 105 H225"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+<path d="M375 105 H420"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+<path d="M570 105 H615"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+<path d="M765 105 H810"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+<path d="M960 105 H1005"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1s" repeatCount="indefinite"/></path>
+</g>
+<circle r="9" fill="#FFAA3C"><animateMotion dur="5s" repeatCount="indefinite" path="M105 105 H1087"/></circle>
+<text x="600" y="40" font-family="system-ui" font-size="24" font-weight="bold" fill="#fff" text-anchor="middle">ONE PIPELINE · FIVE SOURCES · ONE HONEST SCORE</text>
+<text x="600" y="185" font-family="system-ui" font-size="15" fill="#9aa" text-anchor="middle">75+ publish · 60-74 fix one lever · &lt;60 reject · Arabic garble = veto</text>
+</svg>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virality Analysis — __FILENAME__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #131313;
+    --surface-2: #1a1a1a;
+    --border: #222;
+    --fg: #f5f5f5;
+    --muted: #888;
+    --muted-2: #555;
+    --accent: oklch(63% 0.24 25);   /* ALVA red */
+    --pass: oklch(72% 0.22 155);    /* green */
+    --marginal: oklch(78% 0.18 85); /* yellow */
+    --recut: oklch(70% 0.22 45);    /* orange */
+    --kill: oklch(65% 0.25 25);     /* red */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--fg); }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1320px; margin: 0 auto; padding: 56px 40px 96px; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+  /* Header */
+  .header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 80px;
+  }
+  .alva-mark {
+    font-size: 28px; font-weight: 900; letter-spacing: -0.04em;
+    color: var(--accent); line-height: 1;
+  }
+  .header-title {
+    font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-top: 8px;
+  }
+  .filename { font-size: 12px; color: var(--muted-2); }
+
+  /* Hero */
+  .hero {
+    display: grid; grid-template-columns: 1fr 360px; gap: 80px;
+    align-items: center; margin-bottom: 120px;
+  }
+  .verdict-label {
+    font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--muted-2); margin-bottom: 16px; font-weight: 600;
+  }
+  .verdict {
+    font-size: clamp(72px, 9vw, 128px); font-weight: 900;
+    letter-spacing: -0.05em; line-height: 0.9; margin-bottom: 28px;
+  }
+  .verdict.pass { color: var(--pass); }
+  .verdict.marginal { color: var(--marginal); }
+  .verdict.recut { color: var(--recut); }
+  .verdict.kill { color: var(--kill); }
+  .verdict.review { color: var(--muted); }
+  .verdict-action {
+    font-size: 19px; color: #ccc; max-width: 540px; line-height: 1.55;
+  }
+
+  /* Probability ring */
+  .probability {
+    position: relative; width: 360px; height: 360px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .probability svg {
+    transform: rotate(-90deg); position: absolute; top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .ring-track { fill: none; stroke: #222; stroke-width: 8; }
+  .ring-fill {
+    fill: none; stroke: var(--accent); stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 552.92;
+    stroke-dashoffset: 552.92;
+    animation: fillRing 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  }
+  @keyframes fillRing {
+    to { stroke-dashoffset: __PROBABILITY_OFFSET__; }
+  }
+  .probability-content { text-align: center; z-index: 1; }
+  .probability-pct {
+    font-size: 100px; font-weight: 800; letter-spacing: -0.05em;
+    line-height: 1; font-feature-settings: 'tnum';
+  }
+  .probability-pct .pct-symbol { font-size: 36px; color: var(--muted-2); font-weight: 600; }
+  .probability-label {
+    font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--muted-2); margin-top: 12px; font-weight: 700;
+  }
+
+  /* Section title */
+  .section-title {
+    font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--muted-2); margin-bottom: 28px; font-weight: 700;
+  }
+
+  /* Why list */
+  .why-section { margin-bottom: 120px; }
+  .why-list { list-style: none; }
+  .why-point {
+    display: grid; grid-template-columns: 24px 1fr; gap: 28px;
+    padding: 28px 0; border-bottom: 1px solid var(--surface-2);
+  }
+  .why-point:last-child { border-bottom: none; }
+  .why-point::before {
+    content: ''; width: 10px; height: 10px; border-radius: 50%;
+    margin-top: 12px; align-self: start;
+  }
+  .why-point.win::before { background: var(--pass); box-shadow: 0 0 16px oklch(72% 0.22 155 / 0.4); }
+  .why-point.fail::before { background: var(--kill); box-shadow: 0 0 16px oklch(65% 0.25 25 / 0.4); }
+  .why-point.neutral::before { background: var(--marginal); box-shadow: 0 0 16px oklch(78% 0.18 85 / 0.3); }
+  .why-point-title {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 6px;
+  }
+  .why-point-detail { font-size: 16px; color: #b8b8b8; line-height: 1.65; }
+
+  /* Metrics grid */
+  .metrics-section { margin-bottom: 120px; }
+  .metrics-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .metric {
+    background: var(--surface); padding: 28px;
+    border: 1px solid var(--border); border-radius: 6px;
+    transition: border-color 0.3s;
+  }
+  .metric:hover { border-color: #333; }
+  .metric-label {
+    font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--muted-2); margin-bottom: 16px; font-weight: 700;
+  }
+  .metric-value {
+    font-size: 44px; font-weight: 800; letter-spacing: -0.03em;
+    margin-bottom: 16px; line-height: 1;
+  }
+  .metric-value .unit { font-size: 14px; color: var(--muted-2); font-weight: 500; margin-left: 4px; }
+  .metric-bar {
+    height: 4px; background: #222; border-radius: 999px;
+    overflow: hidden; margin-bottom: 18px;
+  }
+  .metric-bar-fill {
+    height: 100%; border-radius: 999px;
+    width: 0;
+    animation: fillBar 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+  }
+  .metric-bar-fill.green { background: var(--pass); }
+  .metric-bar-fill.yellow { background: var(--marginal); }
+  .metric-bar-fill.red { background: var(--kill); }
+  .metric-bar-fill.accent { background: var(--accent); }
+  .metric-why { font-size: 13px; color: #999; line-height: 1.55; }
+
+  /* Timeline */
+  .timeline-section { margin-bottom: 120px; }
+  .timeline-card {
+    background: var(--surface); padding: 32px;
+    border: 1px solid var(--border); border-radius: 6px;
+    height: 360px;
+  }
+
+  /* Brain regions */
+  .regions-section { margin-bottom: 96px; }
+  .regions-grid { display: grid; gap: 12px; }
+  .region {
+    background: var(--surface); padding: 20px 28px;
+    border: 1px solid var(--border); border-radius: 6px;
+    display: grid; grid-template-columns: 280px 1fr 80px;
+    gap: 32px; align-items: center;
+  }
+  .region-title { font-size: 15px; font-weight: 600; }
+  .region-subtitle {
+    font-size: 11px; color: var(--muted-2); text-transform: uppercase;
+    letter-spacing: 0.12em; margin-top: 2px; font-weight: 500;
+  }
+  .region-bar { height: 8px; background: #1f1f1f; border-radius: 4px; overflow: hidden; }
+  .region-bar-fill {
+    height: 100%; border-radius: 4px; width: 0;
+    animation: fillBar 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+  }
+  .region-value {
+    font-size: 14px; color: #ccc; text-align: right;
+    font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes fillBar { to { width: var(--w); } }
+
+  /* Recommendation */
+  .recommendation {
+    position: relative;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid #2a2a2a;
+    padding: 48px 56px; border-radius: 6px;
+    margin-bottom: 64px; overflow: hidden;
+  }
+  .recommendation::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%; background: var(--accent);
+  }
+  .recommendation-label {
+    font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 20px;
+  }
+  .recommendation-text {
+    font-size: 23px; line-height: 1.5; color: var(--fg);
+    font-weight: 500; letter-spacing: -0.01em;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border); padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 32px; font-size: 12px; color: var(--muted-2); flex-wrap: wrap;
+  }
+  .footer-item { max-width: 540px; line-height: 1.6; }
+  .footer-item strong { color: var(--muted); font-weight: 600; }
+  .footer a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid transparent; transition: border-color 0.2s;
+  }
+  .footer a:hover { border-bottom-color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .container { padding: 40px 24px 64px; }
+    .hero { grid-template-columns: 1fr; gap: 48px; text-align: left; }
+    .probability { width: 280px; height: 280px; margin: 0; }
+    .region { grid-template-columns: 1fr; gap: 12px; text-align: left; }
+    .region-value { text-align: left; }
+    .recommendation { padding: 32px 28px; }
+    .recommendation-text { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <div class="alva-mark">alva</div>
+      <div class="header-title">Virality Analysis</div>
+    </div>
+    <div class="filename mono">__FILENAME__ · __DURATION__s</div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="verdict-label">Verdict</div>
+      <div class="verdict __VERDICT_CLASS__">__VERDICT__</div>
+      <div class="verdict-action">__VERDICT_ACTION__</div>
+    </div>
+    <div class="probability">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-track" cx="100" cy="100" r="88" />
+        <circle class="ring-fill" cx="100" cy="100" r="88" />
+      </svg>
+      <div class="probability-content">
+        <div class="probability-pct mono">__VIRAL_POTENTIAL__<span class="pct-symbol">%</span></div>
+        <div class="probability-label">Viral Potential</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="why-section">
+    <div class="section-title">Why this __WHY_HEADLINE__</div>
+    <ul class="why-list">__WHY_POINTS__</ul>
+  </section>
+
+  <section class="metrics-section">
+    <div class="section-title">Metrics breakdown</div>
+    <div class="metrics-grid">
+      <div class="metric">
+        <div class="metric-label">Hook · 0–3s</div>
+        <div class="metric-value mono">__HOOK_SCORE__<span class="unit">/100</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill __HOOK_COLOR__" style="--w:__HOOK_SCORE__%"></div></div>
+        <div class="metric-why">__HOOK_WHY__</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Overall</div>
+        <div class="metric-value mono">__OVERALL_SCORE__<span class="unit">/100</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill __OVERALL_COLOR__" style="--w:__OVERALL_SCORE__%"></div></div>
+        <div class="metric-why">__OVERALL_WHY__</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Brain Engagement</div>
+        <div class="metric-value mono">__BRAIN_ENGAGEMENT__<span class="unit">/100</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill __ENG_COLOR__" style="--w:__BRAIN_ENGAGEMENT__%"></div></div>
+        <div class="metric-why">__ENG_WHY__</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Sustain</div>
+        <div class="metric-value mono">__SUSTAIN__<span class="unit">/100</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill __SUSTAIN_COLOR__" style="--w:__SUSTAIN__%"></div></div>
+        <div class="metric-why">__SUSTAIN_WHY__</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Engagement Peak</div>
+        <div class="metric-value mono">s __PEAK_SECOND__<span class="unit">/__DURATION__s</span></div>
+        <div class="metric-bar"><div class="metric-bar-fill __PEAK_COLOR__" style="--w:__PEAK_PCT__%"></div></div>
+        <div class="metric-why">__PEAK_WHY__</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="timeline-section">
+    <div class="section-title">Engagement curve over time</div>
+    <div class="timeline-card">
+      <canvas id="timelineChart"></canvas>
+    </div>
+  </section>
+
+  <section class="regions-section">
+    <div class="section-title">Brain region activity (proxy)</div>
+    <div class="regions-grid">__BRAIN_REGIONS__</div>
+  </section>
+
+  <section class="recommendation">
+    <div class="recommendation-label">Recommended action</div>
+    <div class="recommendation-text">__RECOMMENDATION__</div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-item">
+      <strong>Methodology</strong> — __DISCLAIMER__ Powered by Higgsfield's `virality_predictor` (internal model: brain_activity, fsaverage cortical mesh proxy across 5 regions: visual, auditory, language, frontoparietal attention, default mode).
+    </div>
+    <div class="footer-item">
+      <a href="__HF_DASHBOARD_URL__" target="_blank">Open Higgsfield's hosted dashboard (3D brain mesh) →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const data = __TIMELINE_DATA__;
+  const ctx = document.getElementById('timelineChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: data.labels.map(t => t + 's'),
+        datasets: [{
+          label: 'Engagement',
+          data: data.global,
+          borderColor: 'oklch(63% 0.24 25)',
+          backgroundColor: 'oklch(63% 0.24 25 / 0.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: 'oklch(63% 0.24 25)',
+          pointBorderColor: '#0a0a0a',
+          pointBorderWidth: 2,
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        animation: { duration: 1400, easing: 'easeOutCubic' },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#131313',
+            borderColor: '#2a2a2a',
+            borderWidth: 1,
+            padding: 12,
+            titleFont: { family: 'Inter', size: 12, weight: '600' },
+            bodyFont: { family: 'JetBrains Mono', size: 12 },
+            displayColors: false
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: '#1a1a1a', drawBorder: false },
+            ticks: { color: '#666', font: { family: 'Inter', size: 11 } }
+          },
+          y: {
+            beginAtZero: true, max: 1,
+            grid: { color: '#1a1a1a', drawBorder: false },
+            ticks: { color: '#666', font: { family: 'JetBrains Mono', size: 11 }, stepSize: 0.2 }
+          }
+        }
+      }
+    });
+  }
+</script>
+</body>
+</html>
