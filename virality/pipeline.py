@@ -195,6 +195,7 @@ def _avg(xs, default=0.0): return sum(xs) / len(xs) if xs else default
 def score_video(meta, frames, audio, cues, title_sig, thumb_sig, platform,
                 arabic_garbled=False):
     dur = meta.get("duration_s") or 0
+    pre = meta.get("mode") == "script-pre-render"  # BEFORE gate: no frames exist yet
     dims, penalties, fixes = [], [], []
     uncertainty = 6.0
     hook_frames = [f for f in frames if f["t"] <= 3.0] or frames[:6]
@@ -218,30 +219,44 @@ def score_video(meta, frames, audio, cues, title_sig, thumb_sig, platform,
     if not thumb_sig.get("available"): uncertainty += 2
 
     # 1 First frame (reel-runbook review dim 1, weight 20 there)
-    s = 8.0
-    if f0["black_frac"] > 0.85: s -= 5; penalties.append(("Black/near-black first frame", 8))
-    if f0["contrast"] < 15: s -= 2
-    if f0["brightness"] < 25: s -= 1.5
-    dims.append(Dim("first_frame", 10, clamp(s, 0, 10),
-                    f"Frame0 brightness {f0['brightness']}, contrast {f0['contrast']}, "
-                    f"black {f0['black_frac']:.0%}"))
+    if pre:
+        dims.append(Dim("first_frame", 10, 6.0,
+                        "pre-render: Frame0 concept declared in brief, proof frame "
+                        "required before render; measured for real at the AFTER gate"))
+    else:
+        s = 8.0
+        if f0["black_frac"] > 0.85: s -= 5; penalties.append(("Black/near-black first frame", 8))
+        if f0["contrast"] < 15: s -= 2
+        if f0["brightness"] < 25: s -= 1.5
+        dims.append(Dim("first_frame", 10, clamp(s, 0, 10),
+                        f"Frame0 brightness {f0['brightness']}, contrast {f0['contrast']}, "
+                        f"black {f0['black_frac']:.0%}"))
     # 2 Hook 0-3s (all five sources agree this is the biggest lever)
     s = 3 + min(hook_change / 4, 3) + min(hs["emotion_hits"], 2) + \
         (1 if hs["questions"] or hs["numbers"] else 0) + (1 if hook_frames and
          _avg([f["contrast"] for f in hook_frames]) > 35 else 0)
-    if hook_change < 1.5: penalties.append(("Weak hook: little visual change in 0-3s", 10))
+    if hook_change < 1.5 and not pre: penalties.append(("Weak hook: little visual change in 0-3s", 10))
     if hs["filler_hits"] >= 2: penalties.append(("Filler opening words", 5))
     dims.append(Dim("hook_0_3s", 15, clamp(s, 0, 10),
                     f"visual change 0-3s avg {hook_change:.1f}; hook text: '{hs['first_words'][:60]}'"))
     # 3 Retention architecture (resets ~2s, dead zones, sustain, peak timing)
-    reset_rate = len(resets) / max(dur, 1) * 10
-    s = 3 + min(reset_rate, 3) + sustain / 40 + (1 if longest_static <= 3 else 0)
-    if longest_static > 4: penalties.append((f"Dead zone {longest_static:.1f}s without visual reset", 5))
-    if peak["t"] > dur * 0.5 and dur > 0:
-        penalties.append(("Engagement peak after 50% of duration (hook fails flag)", 5))
-    dims.append(Dim("retention_architecture", 15, clamp(s, 0, 10),
-                    f"{len(resets)} visual resets, longest static {longest_static:.1f}s, "
-                    f"sustain proxy {sustain:.0f}/100, peak at {peak['t']}s"))
+    if pre:
+        beats = max(len(cues), 1)
+        s = 3 + min(beats / max(dur, 1) * 10, 3) + (2 if ts["questions"] else 0) + \
+            (1 if dur <= 60 else 0)
+        dims.append(Dim("retention_architecture", 15, clamp(s, 0, 10),
+                        f"pre-render beat plan: {beats} script beats over {dur:.0f}s; "
+                        "visual resets ~2s must be declared in storyboard, "
+                        "measured for real at the AFTER gate"))
+    else:
+        reset_rate = len(resets) / max(dur, 1) * 10
+        s = 3 + min(reset_rate, 3) + sustain / 40 + (1 if longest_static <= 3 else 0)
+        if longest_static > 4: penalties.append((f"Dead zone {longest_static:.1f}s without visual reset", 5))
+        if peak["t"] > dur * 0.5 and dur > 0:
+            penalties.append(("Engagement peak after 50% of duration (hook fails flag)", 5))
+        dims.append(Dim("retention_architecture", 15, clamp(s, 0, 10),
+                        f"{len(resets)} visual resets, longest static {longest_static:.1f}s, "
+                        f"sustain proxy {sustain:.0f}/100, peak at {peak['t']}s"))
     # 4 Emotion / arousal (ad-analyzer 5 dims as proxies + text lexicon)
     color = _avg([f["colorfulness"] for f in body])
     s = 3 + min(ts["emotion_density"] * 60, 3.5) + min(color / 25, 1.5) + \

@@ -44,6 +44,19 @@ class TestScriptMode(unittest.TestCase):
         r = analyze(name, script=name, arabic_garbled=True)
         self.assertIn("veto", r["verdict"])
 
+    def test_script_mode_no_visual_penalties(self):
+        # BEFORE gate: frames do not exist yet, so black-frame/dead-zone
+        # penalties must not fire; advice comes from text dimensions.
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+            f.write("You worked for years and nothing grew? Why? "
+                    "Fear made you run from your dream. Which one are you?")
+            name = f.name
+        r = analyze(name, script=name, title="Years of work, nothing grew?")
+        reasons = " ".join(x["reason"] for x in r["penalties"])
+        self.assertNotIn("Black", reasons)
+        self.assertNotIn("Dead zone", reasons)
+        self.assertGreater(r["score"], 40)
+
 class TestCLI(unittest.TestCase):
     def test_cli_script_exit_code(self):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
