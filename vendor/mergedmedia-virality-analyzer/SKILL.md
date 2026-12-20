@@ -196,3 +196,23 @@ As of 2026-05-09 testing on Higgsfield Creator plan, scoring a single video did 
 If you need to change the visual style, edit `template.html` (CSS in `<style>` block). If you need to change the verdict thresholds or the WHY-layer logic, edit `render.py` (`compute_verdict()` and `generate_why_points()` functions).
 
 The renderer is self-contained — no npm, no build step.
+
+<!-- hook-taxonomy-mandatory:v1 -->
+## Hooks Mandatory (owner order 2026-12-20)
+Every video/output here MUST pass the hook gate
+(`skills/hook-taxonomy-mandatory/SKILL.md`, 36 hook types:
+anticipation, fake-out, danger, curiosity gap, incomplete list,
+process-first, before/after, impossible number, villain, confession,
+wrong-answer, countdown, comparison, shock, question, pattern
+interrupt, audio/text hooks, and more). No script/render without
+declared hook: types, source scene, Frame 0, 0-4 word text, first
+line, first sound, open question, stakes, partial/full payoff times.
+STORY LAW: open at the MOST EXCITING scene (cold open / in medias
+res), withhold its outcome, then rewind/continue and return to that
+scene for payoff; never setup/greeting/logo/title/definition first.
+Muted 2s: topic+stakes+question. Hill-climb 5-8 hook TYPES -> beam 3
+-> blind pairwise; partial payoff ~25%, re-hook 40-60%, full payoff +
+callback. Adaptation here: most-exciting-scene cold open for stories; anticipation/fake-out/danger where they fit; wisdom/verdict as payoff. Truth/Arabic veto;
+measure VVSA/stayed + APV/completion, predicted vs realised logged.
+Evidence: Sam Foundation reel anticipation/fake-out/danger (creator
+claim, lead-magnet engagement, not proof); no hook guarantees virality.
